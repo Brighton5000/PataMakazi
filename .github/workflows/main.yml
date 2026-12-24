@@ -23,15 +23,18 @@ jobs:
 
       - name: Build APK
         run: |
-          keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
           keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey
           gradle :app:processDebugGoogleServices --rerun-tasks
-          find app/build -type f | grep -E 'google-services|values.xml' || true
           gradle :app:assembleDebug
 
-      - name: Upload APK
+      - name: Upload APK and signing key
         uses: actions/upload-artifact@v4
         with:
           name: PataMakazi-debug-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            debug.keystore
           retention-days: 7
