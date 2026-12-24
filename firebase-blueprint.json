@@ -1,0 +1,373 @@
+{
+  "entities": {
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Marker document granting platform administrator privileges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Account profile for customers, property owners, agents, and administrators.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "region": { "type": "string" },
+        "district": { "type": "string" },
+        "role": { "type": "string", "enum": ["CUSTOMER", "OWNER", "AGENT", "ADMIN"] },
+        "requestedRole": { "type": "string", "enum": ["", "NONE", "OWNER", "AGENT"] },
+        "verificationStatus": { "type": "string", "enum": ["UNVERIFIED", "PENDING", "VERIFIED"] },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "fullName", "email", "role", "verificationStatus", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "Favourite": {
+      "title": "Favourite",
+      "description": "Property saved to a user's favourites list.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "propertyId": { "type": "string" },
+        "title": { "type": "string" },
+        "priceTsh": { "type": "integer" },
+        "category": { "type": "string" },
+        "listingType": { "type": "string", "enum": ["RENT", "SALE"] },
+        "region": { "type": "string" },
+        "district": { "type": "string" },
+        "coverImage": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "propertyId", "title", "priceTsh", "listingType", "region", "district", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "In-app notification for listing, payment, and platform updates.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "propertyId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["NEW_MESSAGE", "PROPERTY_INQUIRY", "LISTING_SUBMITTED", "LISTING_APPROVED", "LISTING_REJECTED", "PAYMENT_RECEIVED", "PAYMENT_APPROVED", "PAYMENT_REJECTED", "LISTING_EXPIRING", "ANNOUNCEMENT", "VIEWING_REQUEST"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "read", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1:1 real-time conversation optionally linked to a property.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "participantPhotos": { "type": "object" },
+        "participantRoles": { "type": "object" },
+        "propertyId": { "type": "string" },
+        "propertyTitle": { "type": "string" },
+        "propertyThumbnail": { "type": "string" },
+        "propertyPriceTsh": { "type": "integer" },
+        "propertyLocation": { "type": "string" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageType": { "type": "string", "enum": ["TEXT", "IMAGE", "PROPERTY"] },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantIds", "participantNames", "participantPhotos", "participantRoles", "lastMessageType", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ConversationParticipant": {
+      "title": "ConversationParticipant",
+      "description": "Per-user unread message counter and mute state for a conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "userId": { "type": "string" },
+        "otherUserId": { "type": "string" },
+        "unreadCount": { "type": "integer" },
+        "lastReadAt": { "type": "string", "format": "date-time" },
+        "muted": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "userId", "otherUserId", "unreadCount", "muted", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual private message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "participantIds": { "type": "array" },
+        "senderId": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderPhotoUrl": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["TEXT", "IMAGE", "PROPERTY"] },
+        "text": { "type": "string" },
+        "attachmentId": { "type": "string" },
+        "propertyId": { "type": "string" },
+        "propertyTitle": { "type": "string" },
+        "propertyPriceTsh": { "type": "integer" },
+        "propertyLocation": { "type": "string" },
+        "propertyThumbnail": { "type": "string" },
+        "status": { "type": "string", "enum": ["SENT", "DELIVERED", "READ"] },
+        "read": { "type": "boolean" },
+        "deliveredAt": { "type": "string", "format": "date-time" },
+        "readAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "participantIds", "senderId", "receiverId", "messageType", "status", "read", "createdAt"]
+    },
+    "MessageAttachment": {
+      "title": "MessageAttachment",
+      "description": "Compressed image attachment shared securely inside a private conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "messageId": { "type": "string" },
+        "participantIds": { "type": "array" },
+        "senderId": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp"] },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "sizeBytes": { "type": "integer" },
+        "imageBase64": { "type": "string" },
+        "storagePath": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "messageId", "participantIds", "senderId", "receiverId", "mimeType", "width", "height", "sizeBytes", "imageBase64", "createdAt"]
+    },
+    "NotificationPreferences": {
+      "title": "NotificationPreferences",
+      "description": "User preferences controlling message, listing, payment, and announcement notifications.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "newMessages": { "type": "boolean" },
+        "propertyInquiries": { "type": "boolean" },
+        "viewingRequests": { "type": "boolean" },
+        "listingUpdates": { "type": "boolean" },
+        "paymentUpdates": { "type": "boolean" },
+        "announcements": { "type": "boolean" },
+        "pushEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "newMessages", "propertyInquiries", "viewingRequests", "listingUpdates", "paymentUpdates", "announcements", "pushEnabled", "updatedAt"]
+    },
+    "Property": {
+      "title": "Property",
+      "description": "Tanzanian real estate property listing.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "ownerPhone": { "type": "string" },
+        "ownerRole": { "type": "string", "enum": ["OWNER", "AGENT", "ADMIN"] },
+        "representedOwnerName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["HOUSE_RENT", "HOUSE_SALE", "APARTMENT", "ROOM_RENT", "COMMERCIAL", "OFFICE_SHOP", "LAND_SALE"] },
+        "listingType": { "type": "string", "enum": ["RENT", "SALE"] },
+        "priceTsh": { "type": "integer" },
+        "region": { "type": "string" },
+        "district": { "type": "string" },
+        "ward": { "type": "string" },
+        "specificLocation": { "type": "string" },
+        "country": { "type": "string" },
+        "neighborhood": { "type": "string" },
+        "address": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "locationVisibility": { "type": "string", "enum": ["EXACT", "APPROXIMATE", "REGION_ONLY"] },
+        "bedrooms": { "type": "integer" },
+        "bathrooms": { "type": "integer" },
+        "photoUrls": { "type": "array" },
+        "availability": { "type": "string", "enum": ["AVAILABLE", "RENTED", "SOLD"] },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED", "SUSPENDED"] },
+        "featured": { "type": "boolean" },
+        "viewsCount": { "type": "integer" },
+        "rejectionReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "ownerName", "ownerPhone", "ownerRole", "title", "description", "category", "listingType", "priceTsh", "region", "district", "specificLocation", "bedrooms", "bathrooms", "photoUrls", "availability", "status", "featured", "viewsCount", "createdAt", "updatedAt"]
+    },
+    "PaymentProvider": {
+      "title": "PaymentProvider",
+      "description": "Administrator-configured Tanzanian mobile money payment provider.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "enum": ["MPESA", "TIGOPESA", "AIRTELMONEY", "HALOPESA"] },
+        "displayName": { "type": "string" },
+        "paymentNumber": { "type": "string" },
+        "recipientName": { "type": "string" },
+        "instructionsSw": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "displayName", "paymentNumber", "recipientName", "instructionsSw", "enabled", "updatedAt"]
+    },
+    "PaymentSubmission": {
+      "title": "PaymentSubmission",
+      "description": "Mobile money payment record awaiting manual administrator verification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "reference": { "type": "string" },
+        "purpose": { "type": "string", "enum": ["LISTING_FEE", "FEATURED_AD", "PREMIUM_PROMO", "RENTAL_PAYMENT"] },
+        "propertyId": { "type": "string" },
+        "propertyTitle": { "type": "string" },
+        "amountTsh": { "type": "integer" },
+        "providerCode": { "type": "string", "enum": ["MPESA", "TIGOPESA", "AIRTELMONEY", "HALOPESA"] },
+        "providerName": { "type": "string" },
+        "transactionId": { "type": "string" },
+        "evidenceNote": { "type": "string" },
+        "evidencePhotoUri": { "type": "string" },
+        "evidenceImageBase64": { "type": "string" },
+        "previousPaymentId": { "type": "string" },
+        "status": { "type": "string", "enum": ["UNPAID", "PENDING_VERIFICATION", "APPROVED", "REJECTED", "REFUNDED"] },
+        "rejectionReason": { "type": "string" },
+        "reviewedBy": { "type": "string" },
+        "reviewedByEmail": { "type": "string" },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "reference", "purpose", "amountTsh", "providerCode", "providerName", "transactionId", "status", "createdAt", "updatedAt"]
+    },
+    "PropertyInquiry": {
+      "title": "PropertyInquiry",
+      "description": "Customer inquiry or property viewing request sent to owner/agent.",
+      "type": "object",
+      "properties": {
+        "propertyId": { "type": "string" },
+        "propertyTitle": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "inquiryType": { "type": "string", "enum": ["VIEWING", "INQUIRY"] },
+        "message": { "type": "string" },
+        "preferredDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["NEW", "CONTACTED", "SCHEDULED", "CLOSED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["propertyId", "propertyTitle", "customerId", "customerName", "customerPhone", "ownerId", "inquiryType", "message", "status", "createdAt", "updatedAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global platform configuration and service fee pricing managed by admins.",
+      "type": "object",
+      "properties": {
+        "listingFeeTsh": { "type": "integer" },
+        "featuredAdFeeTsh": { "type": "integer" },
+        "premiumPromoFeeTsh": { "type": "integer" },
+        "supportPhone": { "type": "string" },
+        "supportWhatsApp": { "type": "string" },
+        "disabledCategories": { "type": "array" },
+        "maintenanceMode": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingFeeTsh", "featuredAdFeeTsh", "premiumPromoFeeTsh", "supportPhone", "supportWhatsApp", "disabledCategories", "maintenanceMode", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Platform-wide announcement published by administrators.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "active", "createdBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Verified platform administrator UID markers"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles"
+    },
+    "/users/{userId}/favourites/{propertyId}": {
+      "schema": { "$ref": "#/entities/Favourite" },
+      "description": "User saved property favourites"
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User in-app notification inbox"
+    },
+    "/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/Property" },
+      "description": "All property listings across Tanzania"
+    },
+    "/payment_providers/{providerId}": {
+      "schema": { "$ref": "#/entities/PaymentProvider" },
+      "description": "Admin-managed Tanzanian mobile money payment channels"
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentSubmission" },
+      "description": "Mobile money payment submissions and audit history"
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/PropertyInquiry" },
+      "description": "Property viewing requests and customer inquiries"
+    },
+    "/platform_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global platform pricing and configuration"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Admin-published platform announcements"
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Private 1:1 conversations between participants"
+    },
+    "/conversationParticipants/{participantDocId}": {
+      "schema": { "$ref": "#/entities/ConversationParticipant" },
+      "description": "Per-user unread counts and mute settings"
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Private immutable chat messages"
+    },
+    "/messageAttachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/MessageAttachment" },
+      "description": "Private image attachments for chat messages"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Recipient-private real-time notifications"
+    },
+    "/notificationPreferences/{userId}": {
+      "schema": { "$ref": "#/entities/NotificationPreferences" },
+      "description": "User notification delivery preferences"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Deny everything by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isNamedDbAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.get('email_verified', false) == true &&
+         request.auth.token.get('email', '').lower() == 'shamteally03@gmail.com') ||
+        firestore.exists(/databases/ai-studio-android-patamaka-bb881e3b-9b1e-4492-b25a-75042df6b1be/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidImage(maxBytes) {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= maxBytes &&
+        request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    // Chat attachments: strictly accessible to the two conversation participants.
+    // Note: Enable Firebase Storage in Firebase Console and deploy these rules before using Storage uploads.
+    match /chat_attachments/{conversationId}/{fileName} {
+      function isParticipant() {
+        return isSignedIn() &&
+          firestore.exists(/databases/ai-studio-android-patamaka-bb881e3b-9b1e-4492-b25a-75042df6b1be/documents/conversations/$(conversationId)) &&
+          request.auth.uid in firestore.get(/databases/ai-studio-android-patamaka-bb881e3b-9b1e-4492-b25a-75042df6b1be/documents/conversations/$(conversationId)).data.participantIds;
+      }
+
+      allow read: if isParticipant();
+      allow write: if isParticipant() && isValidImage(5 * 1024 * 1024);
+      allow delete: if false;
+    }
+
+    // Property listing photos: signed-in users can view; only the listing owner or admin can upload/delete.
+    match /property_images/{ownerId}/{propertyId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() &&
+        (request.auth.uid == ownerId || isNamedDbAdmin()) &&
+        isValidImage(5 * 1024 * 1024);
+      allow delete: if isSignedIn() &&
+        (request.auth.uid == ownerId || isNamedDbAdmin());
+    }
+
+    // User profile photos: signed-in users can view; only the owner can upload; owner or admin can delete.
+    match /profile_photos/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() &&
+        request.auth.uid == userId &&
+        isValidImage(2 * 1024 * 1024);
+      allow delete: if isSignedIn() &&
+        (request.auth.uid == userId || isNamedDbAdmin());
+    }
+
+    // Payment evidence receipts: strictly readable by the submitting user or authorized admin; immutable audit trail.
+    match /payment_evidence/{userId}/{paymentId}/{fileName} {
+      allow read: if isSignedIn() &&
+        (request.auth.uid == userId || isNamedDbAdmin());
+      allow write: if isSignedIn() &&
+        request.auth.uid == userId &&
+        isValidImage(5 * 1024 * 1024);
+      allow delete: if false;
+    }
+  }
+}

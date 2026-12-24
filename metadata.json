@@ -1,0 +1,6 @@
+{
+  "name": "PataMakazi",
+  "description": "Soko la kisasa la nyumba, vyumba, ofisi na viwanja Tanzania lenye malipo ya mitandao ya simu na dashibodi ya msimamizi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
