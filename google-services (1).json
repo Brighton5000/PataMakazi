@@ -14,11 +14,35 @@
       },
       "oauth_client": [
         {
+          "client_id": "901281067515-11sqrd9erh80qpgrl7ntj3lpo6iblmcm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.patamakazi.tzmkzr",
+            "certificate_hash": "9e8b521908868c7b93c92dfcae28e269df95f94e"
+          }
+        },
+        {
+          "client_id": "901281067515-3oa5gehmn62ticn18ilo1h0bjkc0ud0a.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.patamakazi.tzmkzr",
+            "certificate_hash": "3572a711c5742e82445ce041489b8e78ac2548ab"
+          }
+        },
+        {
           "client_id": "901281067515-5ips8u71hbajqao128ruhpoglsh24b9f.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.aistudio.patamakazi.tzmkzr",
             "certificate_hash": "981128888461b596725f17c9e10243d5b80726d3"
+          }
+        },
+        {
+          "client_id": "901281067515-u22lug63rr9ncsas14gf6thfaf2dv25c.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.patamakazi.tzmkzr",
+            "certificate_hash": "b02c78b44ab4a6240f5f956cd3ffcf8ae1408c8e"
           }
         },
         {
