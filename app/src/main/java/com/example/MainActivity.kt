@@ -87,7 +87,11 @@ class MainActivity : ComponentActivity() {
                         AuthScreen(
                             language = authLanguage,
                             onLanguageChange = { authLanguage = it },
-                            onAuthSuccess = { currentUser = Firebase.auth.currentUser }
+                            onAuthSuccess = {
+    val user = Firebase.auth.currentUser
+    android.util.Log.d("PataMakaziAuth", "LOGIN SUCCESS: ${user?.email}, UID: ${user?.uid}")
+    currentUser = user
+}
                         )
                     }
                 } else {
